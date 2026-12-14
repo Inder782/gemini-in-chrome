@@ -23,6 +23,12 @@ dependencies = [
   "mcp>=1.2,<2",
 ]
 
+[project.urls]
+Homepage = "https://github.com/Inder782/llm-in-chrome"
+Repository = "https://github.com/Inder782/llm-in-chrome"
+Issues = "https://github.com/Inder782/llm-in-chrome/issues"
+Changelog = "https://github.com/Inder782/llm-in-chrome/blob/main/CHANGELOG.md"
+
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.5"]
 

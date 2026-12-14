@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Inder782/gemini-in-chrome/actions/workflows/ci.yml"><img alt="tests" src="https://github.com/Inder782/gemini-in-chrome/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/Inder782/llm-in-chrome/actions/workflows/ci.yml"><img alt="tests" src="https://github.com/Inder782/llm-in-chrome/actions/workflows/ci.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-ff6b4a"></a>
   <img alt="python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-1b1f3b">
   <img alt="MCP server" src="https://img.shields.io/badge/MCP-server-1b1f3b">
@@ -46,7 +46,7 @@ Highlights:
 You need Python 3.10+ and Chrome 144 or newer.
 
 ```bash
-pip install git+https://github.com/Inder782/gemini-in-chrome
+pip install git+https://github.com/Inder782/llm-in-chrome
 llm-in-chrome allow wikipedia.org     # sites the agent may use (a few are allowed by default)
 llm-in-chrome doctor                  # checks everything
 ```
