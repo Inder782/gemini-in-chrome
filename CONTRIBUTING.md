@@ -5,7 +5,7 @@ Thanks for helping. This project is small on purpose, so the bar is: keep it sim
 ## Set up
 
 ```bash
-git clone https://github.com/Inder782/gemini-in-chrome llm-in-chrome
+git clone https://github.com/Inder782/llm-in-chrome
 cd llm-in-chrome
 python -m venv .venv && . .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
