@@ -8,11 +8,11 @@ labels: bug
 
 **Steps to reproduce** (the prompt you gave the agent, the site)
 
-**`gemini-in-chrome doctor` output**
+**`llm-in-chrome doctor` output**
 
 ```
 ```
 
-**OS, Chrome version, MCP client (agy version)**
+**OS, Chrome version, and either the MCP client or the model server and model (`run`)**
 
-**The server log** (`~/.gemini-in-chrome/server.log`) and step screenshots (`~/.gemini-in-chrome/logs/`) help a lot. Remove anything private first.
+**The server log** (`~/.llm-in-chrome/server.log`) and step screenshots (`~/.llm-in-chrome/logs/`) help a lot. Remove anything private first.

@@ -182,7 +182,7 @@ class Browser:
         if not config.host_allowed(self.cfg, url):
             host = urlparse(url).hostname or url
             raise BrowserError(f"blocked: {host} is not in allowed_hosts. Ask the user to run: "
-                               f"gemini-in-chrome allow {host}")
+                               f"llm-in-chrome allow {host}")
 
     def _guard(self):
         """After any action: if the page ended up on a disallowed host, step back and say so."""
@@ -197,7 +197,7 @@ class Browser:
             self.page.goto("about:blank")
         host = urlparse(url).hostname or url
         raise BrowserError(f"blocked: the page moved to {host}, which is not in allowed_hosts; went back. "
-                           f"Ask the user to run: gemini-in-chrome allow {host}")
+                           f"Ask the user to run: llm-in-chrome allow {host}")
 
     def _settle(self, quick: bool = False):
         try:
@@ -213,25 +213,28 @@ class Browser:
         if note and self.page:
             try:
                 self._inject()
-                self.page.evaluate("t => window.__gic && window.__gic.say(t)", note[:140])
+                self.page.evaluate("t => window.__llmc && window.__llmc.say(t)", note[:140])
             except Exception:  # noqa: BLE001
                 pass
 
     # ---- looking
-    def look(self) -> View:
+    def look(self, screenshot: bool = True) -> View:
+        """The page as the model sees it. screenshot=False skips the picture (text-only models): only the list."""
         self._need_page()
         self._guard()
         self._inject()
         self.info = self.page.evaluate(COLLECT_JS, int(self.cfg["max_elements"]))
-        self.page.evaluate("m => window.__gic.mark(m)", self.info["elements"])
-        self.page.evaluate("window.__gic.capture(true)")
-        try:
-            shot = self._screenshot()
-        finally:
-            self.page.evaluate("window.__gic.capture(false); window.__gic.clearMarks()")
+        shot = b""
+        if screenshot:
+            self.page.evaluate("m => window.__llmc.mark(m)", self.info["elements"])
+            self.page.evaluate("window.__llmc.capture(true)")
+            try:
+                shot = self._screenshot()
+            finally:
+                self.page.evaluate("window.__llmc.capture(false); window.__llmc.clearMarks()")
         self._guard()          # the page may have moved while we were capturing: never hand back a blocked page
         path = None
-        if self.cfg["save_screenshots"]:
+        if shot and self.cfg["save_screenshots"]:
             self.n += 1
             self.dir.mkdir(parents=True, exist_ok=True)
             path = self.dir / f"{self.n:03d}.jpg"
@@ -262,6 +265,26 @@ class Browser:
             self.page.bring_to_front()
             return self.page.screenshot(type="jpeg", quality=q, timeout=20000)
 
+    def element(self, n: int) -> dict:
+        """Element [n] of the latest view (raises a readable error for a stale number)."""
+        return self._el(n)
+
+    def label_at(self, x: int, y: int) -> str:
+        """Best-effort label of whatever sits at viewport (x, y), used to spot risky clicks by coordinate."""
+        if not self.page:
+            return ""
+        try:
+            return self.page.evaluate("""([x, y]) => {
+                let el = document.elementFromPoint(x, y);
+                for (let i = 0; el && i < 4; i++, el = el.parentElement) {
+                    const t = (el.getAttribute('aria-label') || el.innerText || el.value || el.title || '').trim();
+                    if (t && t.length <= 120) return t.replace(/\\s+/g, ' ');
+                }
+                return '';
+            }""", [x, y]) or ""
+        except Exception:  # noqa: BLE001
+            return ""
+
     def read(self, max_chars: int = 6000) -> str:
         """Visible text of the page (good for reading articles and results)."""
         self._need_page()
@@ -279,7 +302,7 @@ class Browser:
 
     def _click_at(self, x: int, y: int, rect: dict | None = None):
         if self.cfg["overlay"] and rect:
-            self.page.evaluate("r => window.__gic && window.__gic.highlight(r)", rect)
+            self.page.evaluate("r => window.__llmc && window.__llmc.highlight(r)", rect)
             time.sleep(0.3)
         self.page.mouse.move(x, y, steps=14)
         time.sleep(0.15)

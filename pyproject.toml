@@ -3,14 +3,15 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "gemini-in-chrome"
+name = "llm-in-chrome"
 dynamic = ["version"]
-description = "Let Gemini (or any MCP agent) use your real Chrome: a new background tab, a visible cursor and glow, no extension."
+description = "Let any LLM use your real Chrome: local models via Ollama or LM Studio, or any MCP client. A background tab, a visible cursor, no extension."
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"
-keywords = ["mcp", "gemini", "chrome", "browser-automation", "agent", "playwright", "antigravity"]
+keywords = ["mcp", "llm", "ollama", "lm-studio", "local-llm", "chrome", "browser-automation", "agent", "playwright", "computer-use"]
 classifiers = [
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
   "Development Status :: 4 - Beta",
   "Intended Audience :: Developers",
   "License :: OSI Approved :: MIT License",
@@ -26,13 +27,14 @@ dependencies = [
 dev = ["pytest>=8", "ruff>=0.5"]
 
 [project.scripts]
-gemini-in-chrome = "gemini_in_chrome.cli:main"
+llm-in-chrome = "llm_in_chrome.cli:main"
+gemini-in-chrome = "llm_in_chrome.cli:legacy_main"   # old name, kept for one release
 
 [tool.hatch.version]
-path = "src/gemini_in_chrome/__init__.py"
+path = "src/llm_in_chrome/__init__.py"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/gemini_in_chrome"]
+packages = ["src/llm_in_chrome"]
 
 [tool.ruff]
 line-length = 120
