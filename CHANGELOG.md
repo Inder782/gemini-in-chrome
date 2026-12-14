@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.2.0
+
+Renamed from **gemini-in-chrome** to **llm-in-chrome**, and opened up to any model.
+
+- New built-in agent: `llm-in-chrome run "task"` drives Chrome with any OpenAI-compatible server: Ollama, LM Studio,
+  llama.cpp, vLLM, OpenAI, OpenRouter or a custom `--base-url`. No MCP client needed.
+- Built for small local models: native tool calls with an automatic fallback to a JSON protocol, forgiving arguments,
+  a text-only mode (`--no-vision`) with an automatic fallback when a model refuses images, only the newest screenshot in
+  the prompt, older page views shortened, and a stop when the same failing action repeats.
+- Safety for the agent: asks before risky clicks (buy, send, delete, post, ...), uploads and typing into password
+  fields; step limit; warning when the model server is not on this computer.
+- `llm-in-chrome providers` lists the known servers and which local ones are running; `doctor` checks the model server.
+- Tools are now defined once in `tools.py` and shared by the MCP server and the agent.
+- Overlay: neutral colours, and the cursor and tab show the model's name during `run`.
+- Compatibility: the `gemini-in-chrome` command, the `~/.gemini-in-chrome` folder and `GEMINI_IN_CHROME_*` variables
+  still work. The Python module is now `llm_in_chrome`.
+
 ## 0.1.0
 
 First release.

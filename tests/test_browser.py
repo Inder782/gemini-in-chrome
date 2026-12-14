@@ -2,7 +2,7 @@ import re
 
 import pytest
 
-from gemini_in_chrome.browser import BrowserError
+from llm_in_chrome.browser import BrowserError
 
 
 @pytest.fixture
@@ -13,7 +13,7 @@ def page(browser, site):
 
 
 def title(b):
-    """Page title without the '✨ Gemini working · ' marker the overlay adds to the agent's tab."""
+    """Page title without the '✨ LLM working · ' marker the overlay adds to the agent's tab."""
     return re.sub(r"^✨ .*? working · ", "", b.page.title())
 
 
@@ -56,8 +56,8 @@ def test_label_for_input_is_used(page):
 
 def test_overlay_and_tab_marker(page):
     page.say("Testing the overlay")
-    assert page.page.evaluate("!!document.getElementById('__gic_overlay')")
-    assert page.page.title().startswith("✨ Gemini working")
+    assert page.page.evaluate("!!document.getElementById('__llmc_overlay')")
+    assert page.page.title().startswith("✨ LLM working")
 
 
 def test_overlay_can_be_disabled(browser, site):
@@ -126,3 +126,25 @@ def test_uploads_disabled_by_default(page):
 def test_actions_need_an_open_tab(browser):
     with pytest.raises(BrowserError, match="no tab open"):
         browser.look()
+
+
+def test_text_only_look_skips_the_screenshot(page):
+    v = page.look(screenshot=False)
+    assert v.jpeg == b"" and "Click me" in v.text
+
+
+def test_risky_elements_are_spotted_on_a_real_page(page):
+    from llm_in_chrome import tools
+    assert tools.risk(page, "browser_click", {"element": num(page, "Buy now")})
+    assert tools.risk(page, "browser_type", {"element": num(page, "Password"), "text": "x"})
+    assert tools.risk(page, "browser_click", {"element": num(page, "Click me")}) is None
+    e = page.element(num(page, "Buy now"))
+    assert page.label_at(e["x"], e["y"]) == "Buy now"
+
+
+def test_shared_tools_drive_the_real_browser(browser, site):
+    from llm_in_chrome import tools
+    r = tools.execute(browser, "browser_open", {"url": f"{site}/page.html", "note": "Testing"})
+    assert not r.error and r.image[:3] == b"\xff\xd8\xff" and "PAGE: Fixture page" in r.text
+    r = tools.execute(browser, "browser_click", {"element": str(num(browser, "Click me"))})
+    assert browser.page.evaluate("document.getElementById('count').dataset.n") == "1"

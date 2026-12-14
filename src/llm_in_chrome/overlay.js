@@ -2,16 +2,18 @@
   // The "agent is here" layer: animated gradient ring, status badge, labelled cursor, click ripples, target highlight,
   // and a marked tab title + icon. Built with DOM/CSSOM calls only (no innerHTML) so strict Trusted Types sites allow it.
   if (window.top !== window) return;
-  const o = Object.assign({name: 'Gemini', colors: ['#4285f4', '#9b72f2', '#f06292', '#ffb74d', '#34a853'],
+  const o = Object.assign({name: 'LLM', colors: ['#22d3ee', '#818cf8', '#c084fc', '#f472b6', '#34d399'],
                            chrome: true, active: true}, opts || {});
-  if (window.__gic && document.getElementById('__gic_overlay')) {
-    window.__gic.configure(o);
+  if (window.__llmc && document.getElementById('__llmc_overlay')) {
+    window.__llmc.configure(o);
     return;
   }
   const px = (n) => n + 'px';
+  // colour with transparency; only #rrggbb can take an alpha suffix, anything else is used as is
+  const alpha = (c, a) => (/^#[0-9a-f]{6}$/i.test(c) ? c + Math.round(a * 255).toString(16).padStart(2, '0') : c);
   const NS = 'http://www.w3.org/2000/svg';
   const root = document.createElement('div');
-  root.id = '__gic_overlay';
+  root.id = '__llmc_overlay';
   Object.assign(root.style, {position: 'fixed', left: 0, top: 0, width: '100vw', height: '100vh', pointerEvents: 'none',
                              zIndex: '2147483647'});
 
@@ -42,7 +44,7 @@
   const dot = document.createElement('span');
   Object.assign(dot.style, {width: '9px', height: '9px', borderRadius: '50%', background: o.colors[0], flex: 'none',
                             boxShadow: '0 0 0 0 ' + o.colors[0]});
-  dot.animate([{boxShadow: '0 0 0 0 rgba(66,133,244,.7)'}, {boxShadow: '0 0 0 9px rgba(66,133,244,0)'}],
+  dot.animate([{boxShadow: '0 0 0 0 ' + alpha(o.colors[0], 0.7)}, {boxShadow: '0 0 0 9px ' + alpha(o.colors[0], 0)}],
               {duration: 1300, iterations: Infinity});
   const btext = document.createElement('span');
   Object.assign(btext.style, {whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'});
@@ -117,13 +119,13 @@
     if (!o.chrome) return;
     const rip = document.createElement('div');
     Object.assign(rip.style, {position: 'fixed', left: px(e.clientX - 20), top: px(e.clientY - 20), width: '40px', height: '40px',
-      borderRadius: '50%', border: '3px solid ' + o.colors[0], background: 'rgba(66,133,244,.22)'});
+      borderRadius: '50%', border: '3px solid ' + o.colors[0], background: alpha(o.colors[0], 0.22)});
     root.appendChild(rip);
     rip.animate([{transform: 'scale(.3)', opacity: 1}, {transform: 'scale(1.7)', opacity: 0}], {duration: 600})
        .onfinish = () => rip.remove();
   }, true);
 
-  window.__gic = {
+  window.__llmc = {
     configure(n) { o.name = n.name || o.name; },
     say(t) { btext.textContent = t; wake(); },
     mark(list) {
@@ -147,7 +149,7 @@
       const h = document.createElement('div');
       Object.assign(h.style, {position: 'fixed', left: px(r.l - 4), top: px(r.t - 4), width: px(r.w + 8), height: px(r.h + 8),
         boxSizing: 'border-box', border: '2.5px solid ' + o.colors[1], borderRadius: '8px',
-        boxShadow: '0 0 0 4px rgba(155,114,242,.25), 0 0 22px rgba(155,114,242,.6)'});
+        boxShadow: '0 0 0 4px ' + alpha(o.colors[1], 0.25) + ', 0 0 22px ' + alpha(o.colors[1], 0.6)});
       root.appendChild(h);
       h.animate([{opacity: 0, transform: 'scale(1.12)'}, {opacity: 1, transform: 'scale(1)'}, {opacity: 1}, {opacity: 0}],
                 {duration: 900, easing: 'ease-out'}).onfinish = () => h.remove();

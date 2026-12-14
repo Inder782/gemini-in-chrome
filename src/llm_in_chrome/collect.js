@@ -7,7 +7,7 @@
   const found = [];
   const walk = (root) => {
     for (const el of root.children || []) {
-      if (el.id === '__gic_overlay') continue;
+      if (el.id === '__llmc_overlay') continue;
       if (el.matches && el.matches(SEL)) found.push(el);
       if (el.shadowRoot) walk(el.shadowRoot);
       walk(el);

@@ -9,8 +9,8 @@ from pathlib import Path
 
 import pytest
 
-from gemini_in_chrome import config
-from gemini_in_chrome.browser import Browser, BrowserError, find_chrome
+from llm_in_chrome import config
+from llm_in_chrome.browser import Browser, BrowserError, find_chrome
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -72,7 +72,7 @@ def upload_dir(tmp_path):
 
 @pytest.fixture
 def browser(chrome_endpoint, upload_dir, monkeypatch, tmp_path):
-    monkeypatch.setenv("GEMINI_IN_CHROME_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("LLM_IN_CHROME_HOME", str(tmp_path / "home"))
     cfg = config.load()
     cfg.update(connect=chrome_endpoint, allowed_hosts=["127.0.0.1"], upload_dirs=[str(upload_dir)],
                save_screenshots=False)

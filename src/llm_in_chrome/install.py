@@ -1,20 +1,22 @@
-"""Register gemini-in-chrome with agy (Google Antigravity CLI): MCP server, skill, and optional pre-approval."""
+"""Register llm-in-chrome with agy (Google Antigravity CLI): MCP server, skill, and optional pre-approval."""
 import json
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 
-NAME = "gemini-in-chrome"
+NAME = "llm-in-chrome"
+OLD_NAME = "gemini-in-chrome"      # earlier releases registered under this name; replaced on install
 
 
 def install_agy(allow: bool = True) -> int:
     agy = shutil.which("agy")
     if not agy:
-        print("agy was not found on PATH. For another MCP client run: gemini-in-chrome install --client print")
+        print("agy was not found on PATH. For another MCP client run: llm-in-chrome install --client print")
         return 1
-    subprocess.run([agy, "mcp", "remove", NAME], capture_output=True)
-    r = subprocess.run([agy, "mcp", "add", NAME, sys.executable, "-m", "gemini_in_chrome", "serve"],
+    for name in (NAME, OLD_NAME):
+        subprocess.run([agy, "mcp", "remove", name], capture_output=True)
+    r = subprocess.run([agy, "mcp", "add", NAME, sys.executable, "-m", "llm_in_chrome", "serve"],
                        capture_output=True, text=True)
     if r.returncode != 0:
         print(f"agy could not add the server: {r.stderr or r.stdout}")
@@ -40,5 +42,5 @@ def install_agy(allow: bool = True) -> int:
             print(f"agy will not ask before each browser action (added {rule} to {settings}).")
         except (OSError, json.JSONDecodeError) as e:
             print(f"Could not edit {settings} ({e}). Add \"{rule}\" to permissions.allow by hand, or accept agy's prompts.")
-    print("\nNext: gemini-in-chrome doctor")
+    print("\nNext: llm-in-chrome doctor")
     return 0
